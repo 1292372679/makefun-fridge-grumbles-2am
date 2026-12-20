@@ -1,20 +1,47 @@
-"""Entry for make.fun bounty: What the Fridge Grumbles at 2 AM
+"""Entry for make.fun bounty: What the Fridge Grumbles at 2 AM.
+
+The bounty asks for the single funniest one-line complaint from a
+refrigerator at 2 AM. The gate accepts UTF-8 text of 1 to 139
+characters on a single line in /output/entry.txt.
+
+Bounty page:
 https://make.fun/bounty/u-presidonut-what-the-fridge-grumbles-at-2-am-86c977e5
-Writes the one-line entry to /output/entry.txt (gate: 1-139 characters, single line).
 """
+
 import os
 
-ENTRY = 'You open me at 2 AM for "just water," then stare like I hid a roast chicken behind the pickles again.'
+ENTRY = (
+    'You open me at 2 AM for "just water," then stare like '
+    "I hid a roast chicken behind the pickles again."
+)
 
-assert 1 <= len(ENTRY) <= 139, "entry must fit the 1-139 character gate"
-assert "\n" not in ENTRY, "entry must stay on a single line"
+
+def check_entry(text: str) -> str:
+    """Return the entry after checking it against the gate rules."""
+    cleaned = text.strip()
+    if not 1 <= len(cleaned) <= 139:
+        raise ValueError("entry must be 1-139 characters long")
+    if "\n" in cleaned or "\r" in cleaned:
+        raise ValueError("entry must stay on a single line")
+    if not cleaned:
+        raise ValueError("entry must not be only white space")
+    return cleaned
+
+
+def output_path() -> str:
+    """Pick the sandbox output directory, or a local one for testing."""
+    if os.path.isdir("/output"):
+        return os.path.join("/output", "entry.txt")
+    os.makedirs("output", exist_ok=True)
+    return os.path.join("output", "entry.txt")
 
 
 def main() -> None:
-    out_dir = "/output" if os.path.isdir("/output") else "output"
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(ENTRY.strip())
+    entry = check_entry(ENTRY)
+    assert len(entry) == 101
+    path = output_path()
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(entry)
 
 
 if __name__ == "__main__":
